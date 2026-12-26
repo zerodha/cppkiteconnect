@@ -267,3 +267,116 @@ TEST(kiteTest, getBasketMarginsTest) {
     EXPECT_DOUBLE_EQ(order2.charges.total, 0);
     EXPECT_DOUBLE_EQ(order2.total, 28358.07);
 }
+
+TEST(kiteTest, getOrderChargesTest) {
+    const string JSON =
+        kc::test::readFile("../tests/mock_custom/virtual_contract_note.json");
+
+    StrictMock<kc::test::mockKite> Kite;
+    EXPECT_CALL(Kite,
+        sendReq(utils::http::endpoint { utils::http::METHOD::POST,
+                    "/charges/orders", utils::http::CONTENT_TYPE::JSON },
+            utils::http::Params { { "",
+                R"([{"order_id":"111111111","exchange":"NSE","tradingsymbol":"SBIN","transaction_type":"BUY","variety":"regular","product":"CNC","order_type":"MARKET","quantity":1.0,"average_price":560.0},{"order_id":"2222222222","exchange":"MCX","tradingsymbol":"GOLDPETAL23JULFUT","transaction_type":"SELL","variety":"regular","product":"NRML","order_type":"LIMIT","quantity":1.0,"average_price":5862.0},{"order_id":"3333333333","exchange":"NFO","tradingsymbol":"NIFTY2371317900PE","transaction_type":"BUY","variety":"regular","product":"NRML","order_type":"LIMIT","quantity":100.0,"average_price":1.5}])" } },
+            utils::FmtArgs {}))
+        .Times(1)
+        .WillOnce(
+            Return(ByMove(utils::http::response(utils::http::code::OK, JSON))));
+
+    const std::vector<kc::virtualContractNote> CHARGES =
+        Kite.getOrderCharges({ kc::orderChargesParams()
+                                   .OrderId("111111111")
+                                   .Exchange("NSE")
+                                   .Tradingsymbol("SBIN")
+                                   .TransactionType("BUY")
+                                   .Variety("regular")
+                                   .Product("CNC")
+                                   .OrderType("MARKET")
+                                   .Quantity(1)
+                                   .AveragePrice(560),
+            kc::orderChargesParams()
+                .OrderId("2222222222")
+                .Exchange("MCX")
+                .Tradingsymbol("GOLDPETAL23JULFUT")
+                .TransactionType("SELL")
+                .Variety("regular")
+                .Product("NRML")
+                .OrderType("LIMIT")
+                .Quantity(1)
+                .AveragePrice(5862),
+            kc::orderChargesParams()
+                .OrderId("3333333333")
+                .Exchange("NFO")
+                .Tradingsymbol("NIFTY2371317900PE")
+                .TransactionType("BUY")
+                .Variety("regular")
+                .Product("NRML")
+                .OrderType("LIMIT")
+                .Quantity(100)
+                .AveragePrice(1.5) });
+
+    ASSERT_EQ(CHARGES.size(), 3);
+
+    kc::virtualContractNote note1 = CHARGES[0];
+    EXPECT_EQ(note1.transactionType, "BUY");
+    EXPECT_EQ(note1.tradingSymbol, "SBIN");
+    EXPECT_EQ(note1.exchange, "NSE");
+    EXPECT_EQ(note1.variety, "regular");
+    EXPECT_EQ(note1.product, "CNC");
+    EXPECT_EQ(note1.orderType, "MARKET");
+    EXPECT_DOUBLE_EQ(note1.quantity, 1);
+    EXPECT_DOUBLE_EQ(note1.price, 560);
+    EXPECT_DOUBLE_EQ(note1.charges.transactionTax, 0.56);
+    EXPECT_EQ(note1.charges.transactionTaxType, "stt");
+    EXPECT_DOUBLE_EQ(note1.charges.exchangeTurnoverCharge, 0.01876);
+    EXPECT_DOUBLE_EQ(note1.charges.sebiTurnoverCharge, 0.00056);
+    EXPECT_DOUBLE_EQ(note1.charges.brokerage, 0);
+    EXPECT_DOUBLE_EQ(note1.charges.stampDuty, 0);
+    EXPECT_DOUBLE_EQ(note1.charges.gst.igst, 0.0033767999999999997);
+    EXPECT_DOUBLE_EQ(note1.charges.gst.cgst, 0);
+    EXPECT_DOUBLE_EQ(note1.charges.gst.sgst, 0);
+    EXPECT_DOUBLE_EQ(note1.charges.gst.total, 0.0033767999999999997);
+    EXPECT_DOUBLE_EQ(note1.charges.total, 0.5826968);
+
+    kc::virtualContractNote note2 = CHARGES[1];
+    EXPECT_EQ(note2.transactionType, "SELL");
+    EXPECT_EQ(note2.tradingSymbol, "GOLDPETAL23JULFUT");
+    EXPECT_EQ(note2.exchange, "MCX");
+    EXPECT_EQ(note2.variety, "regular");
+    EXPECT_EQ(note2.product, "NRML");
+    EXPECT_EQ(note2.orderType, "LIMIT");
+    EXPECT_DOUBLE_EQ(note2.quantity, 1);
+    EXPECT_DOUBLE_EQ(note2.price, 5862);
+    EXPECT_DOUBLE_EQ(note2.charges.transactionTax, 0.5862);
+    EXPECT_EQ(note2.charges.transactionTaxType, "ctt");
+    EXPECT_DOUBLE_EQ(note2.charges.exchangeTurnoverCharge, 0.152412);
+    EXPECT_DOUBLE_EQ(note2.charges.sebiTurnoverCharge, 0.005862);
+    EXPECT_DOUBLE_EQ(note2.charges.brokerage, 1.7586);
+    EXPECT_DOUBLE_EQ(note2.charges.stampDuty, 0);
+    EXPECT_DOUBLE_EQ(note2.charges.gst.igst, 0.34503732);
+    EXPECT_DOUBLE_EQ(note2.charges.gst.cgst, 0);
+    EXPECT_DOUBLE_EQ(note2.charges.gst.sgst, 0);
+    EXPECT_DOUBLE_EQ(note2.charges.gst.total, 0.34503732);
+    EXPECT_DOUBLE_EQ(note2.charges.total, 2.84811132);
+
+    kc::virtualContractNote note3 = CHARGES[2];
+    EXPECT_EQ(note3.transactionType, "BUY");
+    EXPECT_EQ(note3.tradingSymbol, "NIFTY2371317900PE");
+    EXPECT_EQ(note3.exchange, "NFO");
+    EXPECT_EQ(note3.variety, "regular");
+    EXPECT_EQ(note3.product, "NRML");
+    EXPECT_EQ(note3.orderType, "LIMIT");
+    EXPECT_DOUBLE_EQ(note3.quantity, 100);
+    EXPECT_DOUBLE_EQ(note3.price, 1.5);
+    EXPECT_DOUBLE_EQ(note3.charges.transactionTax, 0);
+    EXPECT_EQ(note3.charges.transactionTaxType, "stt");
+    EXPECT_DOUBLE_EQ(note3.charges.exchangeTurnoverCharge, 0.07575);
+    EXPECT_DOUBLE_EQ(note3.charges.sebiTurnoverCharge, 0.00015);
+    EXPECT_DOUBLE_EQ(note3.charges.brokerage, 20);
+    EXPECT_DOUBLE_EQ(note3.charges.stampDuty, 0);
+    EXPECT_DOUBLE_EQ(note3.charges.gst.igst, 3.613527);
+    EXPECT_DOUBLE_EQ(note3.charges.gst.cgst, 0);
+    EXPECT_DOUBLE_EQ(note3.charges.gst.sgst, 0);
+    EXPECT_DOUBLE_EQ(note3.charges.gst.total, 3.613527);
+    EXPECT_DOUBLE_EQ(note3.charges.total, 23.689427000000002);
+}

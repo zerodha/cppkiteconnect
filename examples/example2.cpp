@@ -471,6 +471,23 @@ int main() {
         // std::cout << "final total: " << basketMargins.final.total << "\n";
         //! [get basket margins]
 
+        //! [get order charges]
+        // std::vector<kc::virtualContractNote> charges =
+        //     Kite.getOrderCharges({ kc::orderChargesParams()
+        //                                .OrderId("111111111")
+        //                                .Exchange("NSE")
+        //                                .Tradingsymbol("SBIN")
+        //                                .TransactionType("BUY")
+        //                                .Variety("regular")
+        //                                .Product("CNC")
+        //                                .OrderType("MARKET")
+        //                                .Quantity(1)
+        //                                .AveragePrice(560) });
+
+        // std::cout << "trading symbol: " << charges[0].tradingSymbol
+        //           << " total charges: " << charges[0].charges.total << "\n";
+        //! [get order charges]
+
         //! [dealing with kitepp exceptions]
     } catch (kc::kiteppException& e) {
         std::cerr << e.what() << ", " << e.code() << ", " << e.message()
