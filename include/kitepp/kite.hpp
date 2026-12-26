@@ -615,6 +615,21 @@ class kite {
     basketMargins getBasketMargins(
         const std::vector<marginsParams>& params, bool considerPositions);
 
+    ///
+    /// \brief Get order-wise charges (virtual contract note).
+    ///
+    /// \param params list of parameters required to fetch charges. each entry
+    ///               represents an order (`averagePrice` must be non-zero).
+    ///
+    /// \return std::vector<virtualContractNote> charges in the same order as
+    ///         \a params (responses do not include `order_id`).
+    ///
+    /// \paragraph ex1 Example
+    /// \snippet example2.cpp get order charges
+    ///
+    std::vector<virtualContractNote> getOrderCharges(
+        const std::vector<orderChargesParams>& params);
+
   private:
     static string encodeSymbolsList(const std::vector<string>& symbols);
 
@@ -702,6 +717,8 @@ class kite {
                                 utils::http::CONTENT_TYPE::JSON } },
         { "margins.basket", { utils::http::METHOD::POST,
                                 "/margins/basket?consider_positions={0}",
+                                utils::http::CONTENT_TYPE::JSON } },
+        { "charges.orders", { utils::http::METHOD::POST, "/charges/orders",
                                 utils::http::CONTENT_TYPE::JSON } },
     };
     string key;

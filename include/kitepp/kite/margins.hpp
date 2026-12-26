@@ -77,4 +77,30 @@ inline basketMargins kite::getBasketMargins(
         { { "", ordersJson.serialize() } },
         { considerPositions ? "true" : "false" });
 };
+
+inline std::vector<virtualContractNote> kite::getOrderCharges(
+    const std::vector<orderChargesParams>& params) {
+    utils::json::json<utils::json::JsonArray> ordersJson;
+    ordersJson.array<orderChargesParams>(
+        params, [&](const orderChargesParams& param, rj::Value& buffer) {
+            ordersJson.field("order_id", param.orderId, &buffer);
+            ordersJson.field("exchange", param.exchange, &buffer);
+            ordersJson.field("tradingsymbol", param.tradingsymbol, &buffer);
+            ordersJson.field(
+                "transaction_type", param.transactionType, &buffer);
+            ordersJson.field("variety", param.variety, &buffer);
+            ordersJson.field("product", param.product, &buffer);
+            ordersJson.field("order_type", param.orderType, &buffer);
+            ordersJson.field("quantity", param.quantity, &buffer);
+            ordersJson.field("average_price", param.averagePrice, &buffer);
+        });
+
+    return callApi<std::vector<virtualContractNote>, utils::json::JsonArray,
+        true>("charges.orders", { { "", ordersJson.serialize() } }, {},
+        [](utils::json::JsonArray& data) {
+            std::vector<virtualContractNote> charges;
+            for (auto& i : data) { charges.emplace_back(i.GetObject()); }
+            return charges;
+        });
+};
 } // namespace kiteconnect

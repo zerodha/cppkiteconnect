@@ -110,6 +110,36 @@ struct marginsParams {
     string orderType;
 };
 
+/// Parameters required by `getOrderCharges`.
+struct orderChargesParams {
+    orderChargesParams() = default;
+
+    GENERATE_FLUENT_METHOD(orderChargesParams, double, quantity, Quantity);
+    GENERATE_FLUENT_METHOD(
+        orderChargesParams, double, averagePrice, AveragePrice);
+    GENERATE_FLUENT_METHOD(orderChargesParams, const string&, orderId, OrderId);
+    GENERATE_FLUENT_METHOD(
+        orderChargesParams, const string&, exchange, Exchange);
+    GENERATE_FLUENT_METHOD(
+        orderChargesParams, const string&, tradingsymbol, Tradingsymbol);
+    GENERATE_FLUENT_METHOD(
+        orderChargesParams, const string&, transactionType, TransactionType);
+    GENERATE_FLUENT_METHOD(orderChargesParams, const string&, variety, Variety);
+    GENERATE_FLUENT_METHOD(orderChargesParams, const string&, product, Product);
+    GENERATE_FLUENT_METHOD(
+        orderChargesParams, const string&, orderType, OrderType);
+
+    double quantity = 0;
+    double averagePrice = 0;
+    string orderId;
+    string exchange;
+    string tradingsymbol;
+    string transactionType;
+    string variety;
+    string product;
+    string orderType;
+};
+
 /// Represents margins required for placing an order.
 struct orderMargins {
     orderMargins() = default;
@@ -182,6 +212,35 @@ struct basketMargins {
     orderMargins initial;
     orderMargins final;
     std::vector<orderMargins> orders;
+    orderCharges charges;
+};
+
+/// Represents charges for an executed order (virtual contract note).
+struct virtualContractNote {
+    virtualContractNote() = default;
+    explicit virtualContractNote(const rj::Value::Object& val) { parse(val); };
+
+    void parse(const rj::Value::Object& val) {
+        transactionType = utils::json::get<string>(val, "transaction_type");
+        tradingSymbol = utils::json::get<string>(val, "tradingsymbol");
+        exchange = utils::json::get<string>(val, "exchange");
+        variety = utils::json::get<string>(val, "variety");
+        product = utils::json::get<string>(val, "product");
+        orderType = utils::json::get<string>(val, "order_type");
+        quantity = utils::json::get<double>(val, "quantity");
+        price = utils::json::get<double>(val, "price");
+        charges = utils::json::get<utils::json::JsonObject, orderCharges>(
+            val, "charges");
+    };
+
+    double quantity = -1;
+    double price = -1;
+    string transactionType;
+    string tradingSymbol;
+    string exchange;
+    string variety;
+    string product;
+    string orderType;
     orderCharges charges;
 };
 } // namespace kiteconnect
